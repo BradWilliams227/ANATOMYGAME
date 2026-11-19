@@ -1,53 +1,68 @@
-# ANAT-OOPS! — Rescue Arcade (rebuilt v3)
+# ANAT-OOPS! v5.2
 
-A lightweight six-question anatomy game. Original cartoon illustrations, short time-pressure rounds, answer reveals, every submitted attempt preserved, and a post-game learning review. No third-party packages, fonts, APIs, accounts or network dependencies.
+A six-station anatomy arcade and Levels trail. The questions, explanations, and original schematic diagrams are draft teaching material for review, not official University of Manchester CCA stations.
 
-## IMPORTANT: How to launch the game
+## Play or edit
 
-**Simplest: open `PLAY-ANAT-OOPS.html` in a browser.** This is a complete standalone version; the HTML contains its own CSS and JavaScript. You may copy this single file to a different folder and it will still look and play correctly.
+- **To play or share:** Download `PLAY-ANAT-OOPS.html` and double-click it in a browser. It is self-contained and works without a connection, account, or Node.
+- **To edit:** Extract the entire **ANAT-OOPS-v5.2-cel-shaded-source.zip** into a fresh folder, then open its `index.html`. Keep `styles.css`, `questions.js`, `scenes.js`, `rules.js`, and `game.js` beside it with their exact names. Don’t mix them with older copies.
+- **Startup:** Nine category toggles should appear and the yellow warning should disappear. If it remains, this build reports the first file or script error it detects. Try the standalone to rule out a missing or renamed companion file.
 
-**For editing:** extract the **entire ZIP** before opening `index.html`. Keep `index.html`, `styles.css`, and `game.js` in the **same folder**. Do not open a preview or separately download only `index.html`. The three-file version is editable and equivalent to the standalone version.
+## Station bank
 
-Optional local server: run `python3 -m http.server 8000` in the extracted folder, then visit http://localhost:8000/index.html. On Windows use `py -m http.server 8000`. A server is not needed to play the standalone version. Browser policies vary for `file://` localStorage, so daily scores may only persist reliably on a local server.
+See `COVERAGE.md` for which stations have a correction diagram and the IDs still uncovered (`node coverage.cjs` regenerates it).
 
-If `styles.css` or `game.js` is missing, `index.html` shows a prominent diagnostic warning instead of silently appearing as an unstyled, non-functional page.
+| Category | LV.1 | LV.2 | LV.3 | LV.4 |
+| --- | ---: | ---: | ---: | ---: |
+| Head | 8 | 8 | 8 | 8 |
+| Neuroanatomy | 8 | 8 | 8 | 8 |
+| Neck | 8 | 8 | 8 | 8 |
+| Thorax | 9 | 9 | 8 | 8 |
+| Back | 8 | 8 | 8 | 8 |
+| Upper Limb | 8 | 8 | 8 | 8 |
+| Lower Limb | 8 | 8 | 8 | 8 |
+| Abdomen | 8 | 8 | 8 | 8 |
+| Pelvis | 8 | 8 | 8 | 8 |
 
-## Controls and rules
+**290 stations across 36 pools. No pool falls short of eight.** The bank has 277 short-text stations and 13 non-text stations: tap, navigation, labelling, region selection and reordering. Thorax LV.1 and LV.2 each hold a ninth (new-format) station. Visual stations are sampled like other questions, so not every round will include one.
 
-- **Play today's six**: six anatomy questions, 25 seconds each, one saved completed attempt per local day/browser. Saved result opens on subsequent visits.
-- **Try demo mode**: unlimited replays and 20/25/30/45-second timer choices. Does not overwrite daily results.
-- Submit an answer using **Enter** or the **GO** button. Wrong submissions provide quick feedback and a 650 ms anti-spam delay; retry while time remains.
-- Accepted responses use educator-defined synonyms with case, accent and punctuation normalisation; no loose fuzzy matching.
-- Correct answer scores `round(350 + 650 × seconds_remaining / total_seconds)`, up to 1,000 per question. Timed out questions score zero.
-- A correct submission shows the official answer and reward for about 1.2 seconds. A timeout immediately stops accepting answers, reveals the correct answer for about **2.2 seconds**, and progresses automatically.
-- After six questions the review shows **every original submitted answer**, whether it was accepted, a distinct unsubmitted timeout draft (if any), the correct answer and the educational explanation. Previous daily results with no answer history still open with a notice.
-- Mobile prioritises the **question and answer field above the cartoon**, so players can interact on short-height phones. The illustration remains visible beneath the input.
+## Game rules
 
-## Files
+- **Daily** draws six from the chosen categories, never from an excluded category. The local start date and exact selection fix the deck. One result is saved for each pair. The 25-second timer starts after the task and controls have been set up and stops when the station is resolved. Correct answers score `round(350 + 650 × remaining / duration)`. Text permits retries. An incorrect final answer or timeout scores zero. The cartoon has an entrance, then calm, strained and urgent poses as time runs down (with a text mood badge for reduced motion), and distinct retry, correct, wrong, and timeout reactions. Only the cartoon moves. **Corrections are player-paced in every mode:** they stay until you choose **Next station** or **See results**. A button press in the same instant as a submission is ignored, so a single keypress cannot skip the correction.
+- **Levels** draws six distinct questions from exactly one category and level. It requires at least eight in the pool and changes at least one on retry. The question screen is a separate practice sheet with a station number, six-star tracker and larger diagrams. Text, tap and region have 35 seconds. Navigation, labels and reorder have 50 seconds. Each station accepts one submission. A round’s best score is retained. A single 6/6 run opens the next level of that category. Read corrections at your own pace; the correct answer, explanation and a labelled or highlighted diagram stay on screen.
+- **Review** stays inside Training with Dr Caliper. It draws from category-level pairs already attempted in Training and does not award progression stars.
+- **Visual controls:** Click or tap a numbered marker to submit a tap station. In navigation, browse and select freely until you choose **Submit**. For labels, drag with a mouse or select each label and then its marker. Tab and Enter or Space offer a keyboard alternative. **Region** stations: tap a shape (or Tab to it and press Enter or Space) and change your mind until **Submit**. **Reorder** stations: drag steps, or use each step’s **Move up** and **Move down** buttons, then **Submit**. Neither reveals the answer before submission. The correct target, placements, region or order appear after marking.
+- **Reduced motion** uses static expressions, colours and text as feedback. It does not change timers or scoring.
 
-- `PLAY-ANAT-OOPS.html` — **fully standalone**, designed for double-clicking, sharing and playing. Works even if all other files are absent.
-- `index.html` — editable multi-file app entry point.
-- `styles.css` — redesigned styles, responsive layout, microinteractions and reduced-motion support.
-- `game.js` — existing six draft questions, original SVG scenes, state management, timer, scoring, answer validation and review.
-- `README.md` — usage, constraints and test guidance.
+## Existing saves
 
-When editing the multi-file source, `PLAY-ANAT-OOPS.html` is **not automatically updated**. Rebuild the standalone version by inlining the updated CSS and JS into `index.html`, or use the provided standalone file without editing it.
+On the first opening of v5 Training from the same browser storage origin as v4, the game copies applicable best scores and attempted flags. Upper Limb LV.1–LV.4 keeps its history. Cardiovascular LV.1 moves to Thorax LV.1 and Gastro LV.1 moves to Abdomen LV.1. A previous station set also carries over if all its IDs still belong to the equivalent pool. All old records remain intact. Ambiguous or previously unavailable pools are not copied. Old Daily results are not reused because the new bank and category selections define a different challenge.
 
-## Verification checklist
+A different folder or filename may have separate storage when opened via `file://`. If you use a local server, preserve the same browser profile, hostname and port to keep the same storage origin. A free local server is optional. If Python is available, run `python3 -m http.server 8000 --bind 127.0.0.1` from the extracted folder, or use `py` instead of `python3` on Windows. Open [localhost:8000/index.html](http://localhost:8000/index.html). If storage is unavailable, the game plays normally and uses temporary in-page progress.
 
-1. Extract the ZIP into a single folder. Open both `index.html` and `PLAY-ANAT-OOPS.html` and confirm the colourful styled landing page appears and buttons work.
-2. Start demo mode and submit `radial nerve` then `triceps` for question 1. A wrong attempt followed by a correct synonym should score **once**, and both exact submitted texts should appear in the results review.
-3. Type an incomplete answer on a new question without submitting it. On timeout the answer should appear immediately and remain visible briefly. Review should show the partial draft, labelled **not submitted**.
-4. Timeout without typing: review should say **No answer submitted (time expired)**.
-5. Submit a wrong answer but do not edit it before timeout: the wrong submission should appear once, without a duplicated timeout draft.
-6. Try repeated Enter presses and boundary-time submissions: no duplicate scores/transitions; answers received after deadline never score.
-7. Verify demo replay, daily completed-result persistence, older saved results, safe rendering of user input, keyboard navigation and reduced-motion.
-8. On phones (particularly 320×568 and 375×667), the prompt and input should be visible before the artwork. Also check the *actual* soft keyboard on a physical device.
+## Manual browser checklist
 
-## Educational and technical limitations
+1. **Start:** Open the standalone with Wi-Fi off, then open editable `index.html` from the extracted folder. Both should show nine category toggles in the order above and no yellow warning.
+2. **Daily:** Select only Upper Limb. Finish all six stations. Try a wrong text guess followed by a correct answer, and let another station expire. Watch for different reactions, no movement in controls, readable corrections and only Upper Limb stations in the breakdown.
+3. **Levels:** Complete one level, retry it and compare the six questions as a set. Answer all six correctly to unlock the next level. Refresh and reopen Training. Check that the stars and unlock remain.
+4. **Visual:** Thorax LV.1 contains the LAD tap station. Abdomen LV.1 contains the caecum navigation station. Upper Limb LV.1 contains elbow labels. Retry if a station wasn’t sampled. Verify the correction diagram and try the keyboard or tap-to-label option.
+5. **Mobile and reduced motion:** Narrow the browser or open the game on a phone. Check that the timer, text and markers stay easy to use without sideways scrolling. Enable your device’s Reduce Motion setting and reload. Feedback should still appear without cartoon animation.
 
-All six anatomy questions are **educator-review drafts**, not validated assessments. Have an appropriate anatomy educator independently check the wording, clinical accuracy, aliases, explanations and difficulty before formal use. Speed and score are not validated measures of retention. The same six questions repeat in daily mode, so new curated content is the highest-value future product upgrade.
+## Maintain or verify the source
 
-Daily results are stored in the player's local browser, not synchronised or protected across devices. Existing daily results use the historical `anat-oops:v1:daily:YYYY-MM-DD` key for compatibility. `file://` storage support varies by browser. Some browser configurations restrict local storage entirely; the game still plays when storage is unavailable but cannot promise saved daily results.
+- Add stations to `questions.js`. Every question has one stable `id`, one primary `area`, `level`, `type`, `text`, a display `answer`, and `explanation`. Existing IDs must stay stable even when a category name changes.
+- For text, use the `t(...)` helper and explicit accepted answers. Broader matching is opt-in through `typoTerms` and negatives may go in `reject`. For visual stations, use a diagram, unique target IDs and either a correct target or complete label placements. `type:'region'` needs `diagram` (a key in `CORRECTION_DIAGRAMS`), `regions:[{id,name}]` and `correctRegion`; `type:'reorder'` needs `items`, a non-solved starting order, and `correctOrder`. To give a text question a correction diagram, add `CORRECTIONS['question-id'] = { diagram:'key', highlight:['region-id'] }`; the diagram must exist in `CORRECTION_DIAGRAMS` with matching `data-region` shapes and callout positions. Draw only what is anatomically accurate. SVG artwork is authored in the source and kept separate from the animated scene.
+- If Python is available, run `python3 build-standalone.py` to regenerate the share file after editing, or `python3 build-standalone.py --check` for exact parity. Playing either build needs no build step.
+- **Checks run for this release:** `node --check game.js`, `node --test tests.cjs controller-tests.cjs`, `python3 build-standalone.py --check` and `node coverage.cjs --check`. The controller tests exercise the JavaScript against a simulated DOM and clock, including a complete Daily round in both builds and complete Levels rounds across all 36 pools.
+- **Browser checks:** Chromium failed to launch in the release workspace. On a machine with Node, install the test dependencies with `npm install --no-save playwright` and `npx playwright install chromium`, then run `node browser-tests.cjs` from the extracted folder. The suite covers the four-step Thorax LV.2 flow with keyboard, mouse drag and emulated touch buttons, checks phone-width layout, and exercises offline builds. No physical touchscreen or screen reader was tested.
+- The README’s content-review note stands: questions, explanations and diagrams are draft teaching material for review.
 
-This project uses only trusted developer-authored SVG markup in scene rendering. User-generated response text is displayed as text, never as interpreted HTML. It includes keyboard focus styling and `prefers-reduced-motion` fallbacks.
+Suggested anatomy cross-checks: [Head](https://teachmeanatomy.info/head/), [Neck](https://teachmeanatomy.info/neck/), [Lungs](https://teachmeanatomy.info/thorax/organs/lungs/), [Vertebral column](https://teachmeanatomy.info/back/bones/vertebral-column/), [Lower Limb](https://teachmeanatomy.info/lower-limb/), [Pelvis](https://teachmeanatomy.info/pelvis/), and [Coronary arteries](https://teachmeanatomy.info/thorax/organs/heart/heart-vasculature/). The original SVGs are simplified diagrams, not reproductions of reference art.
+
+## v5.2 schematic references
+
+The vena cava correction for `cardio-svc` uses its own anterior cutaway, leaving the shared heart schematic in place for the left atrium, tricuspid valve, pulmonary trunk, apex, mitral valve, interventricular septum and chamber-selection stations. In the cutaway, the SVC enters the atrial roof and the IVC enters posteroinferiorly. The cutaway does not show every right atrial inlet. [Kenhub, The atria of the heart](https://www.kenhub.com/en/library/anatomy/the-atria-of-the-heart)
+
+The four milestones omit the valves from the list to be sorted. The correction shows the tricuspid and pulmonary valves on the relevant transitions and ends at the pulmonary trunk, before it branches into the pulmonary arteries. The papillary-muscle inset shows the closed mitral valve during ventricular systole. [OpenStax, Heart Anatomy](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy)
+
+The original lateral lung views distinguish the two right-lung fissures and show the lingula as a projection of the left superior lobe, not as a separate lobe. The pleura section exaggerates the spaces so both pleural linings and the visceral fold into the fissure can be seen. [TeachMeAnatomy, The Lungs](https://teachmeanatomy.info/thorax/organs/lungs/), [NCI SEER, Book 4: Human Anatomy as Related to Tumor Formation, Lung](https://seer.cancer.gov/archive/training/manuals/Book4.pdf), [OpenStax, The Lungs](https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs)

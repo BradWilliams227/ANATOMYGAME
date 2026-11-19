@@ -4,125 +4,267 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#201a3c">
-  <meta name="description" content="ANAT-OOPS! A six-question anatomy rescue arcade. Think fast, learn something, save the day.">
+  <meta name="description" content="ANAT-OOPS! Six quick anatomy stations, an arcade challenge and a training trail.">
   <title>ANAT-OOPS! — The anatomy rescue arcade</title>
+  <script>
+    (() => {
+      let failure;
+      const showFailure = () => {
+        const warning = document.getElementById('assetWarning');
+        if (failure && warning && !warning.hidden) warning.textContent = failure;
+      };
+      window.addEventListener('error', (event) => {
+        if (failure) return;
+        const url = event.filename || event.target?.src || event.target?.href;
+        if (!url) return;
+        const file = url.split('/').pop();
+        const detail = event.message ? ` ${event.message}` : ' Check that the filename matches and is beside index.html.';
+        failure = `The game stopped loading at ${file}${event.lineno ? ' line ' + event.lineno : ''}.${detail}`;
+        showFailure();
+      }, true);
+      document.addEventListener('DOMContentLoaded',showFailure);
+    })();
+  </script>
   <link rel="stylesheet" href="./styles.css">
+  <script src="./questions.js" defer></script>
+  <script src="./scenes.js" defer></script>
+  <script src="./rules.js" defer></script>
   <script src="./game.js" defer></script>
-  <!-- If either companion file is missing, show a useful message instead of a broken-looking game. -->
-  <style>
-    .asset-warning{display:block;margin:18px auto;max-width:650px;padding:16px 20px;border:2px solid #222;background:#ffde79;color:#201a3c;font:700 16px/1.5 system-ui,sans-serif;border-radius:12px}
-    .asset-warning code{font-size:14px}
-  </style>
+  <style>.asset-warning{margin:18px auto;max-width:650px;padding:16px;border:2px solid #201a3c;background:#ffde79;color:#201a3c;font:700 16px/1.5 system-ui,sans-serif;border-radius:12px}</style>
 </head>
 <body>
-  <div class="asset-warning" id="assetWarning" role="alert">⚠ The game needs <code>styles.css</code> and <code>game.js</code> next to this file. If you only downloaded this HTML file, open <strong>PLAY-ANAT-OOPS.html</strong> instead — it works by itself.</div>
-  <div class="app-shell">
+  <div class="asset-warning" id="assetWarning" role="alert">Keep the editable HTML, CSS and JavaScript files together, or open PLAY-ANAT-OOPS.html on its own. JavaScript must be enabled to play.</div>
+  <div class="app-shell" inert>
     <header class="site-header">
-      <a class="brand" href="./index.html" aria-label="ANAT-OOPS! Home">
+      <button class="brand" id="brandButton" type="button" aria-label="ANAT-OOPS! Daily Challenge">
         <span class="brand-burst" aria-hidden="true">✳</span>
         <span class="brand-name">ANAT<span class="brand-dash">-</span>OOPS<span class="brand-bang">!</span></span>
-      </a>
-      <span class="header-tag">THE ANATOMY <strong>RESCUE ARCADE</strong></span>
-      <span class="header-side"><span class="status-light" aria-hidden="true"></span> NO LOGIN. PURE CHAOS.</span>
+      </button>
+      <nav class="mode-nav" aria-label="Game modes">
+        <button type="button" id="dailyNav" aria-current="page"><span aria-hidden="true">ϟ</span> Daily Challenge</button>
+        <button type="button" id="trainingNav"><span aria-hidden="true">✳</span> Training</button>
+      </nav>
+      <span class="header-side">THE ANATOMY RESCUE ARCADE</span>
     </header>
     <main id="mainContent">
       <section class="screen landing-screen" id="landingScreen" aria-labelledby="landingTitle">
-        <div class="hero">
+        <div class="hero daily-hero">
           <div class="hero-copy">
-            <span class="mini-badge"><span aria-hidden="true">⚡</span> SIX TINY DISASTERS. ONE BIG BRAIN.</span>
-            <h1 id="landingTitle">KNOW THE<br><span class="title-highlight">ANATOMY.</span><br>BE THE HERO<span class="period">.</span></h1>
-            <p class="hero-lede">Six unfortunate characters. Six anatomy emergencies. You've got the knowledge and <em>25 seconds</em> to save each one.</p>
+            <div class="daily-meta"><span class="mini-badge">01 / DAILY CHALLENGE</span><span id="dailyDate"></span></div>
+            <h1 id="landingTitle" tabindex="-1">ANATOMY<br><span>EMERGENCY!</span></h1>
+            <p class="hero-lede">Six quick anatomy saves. <strong>25 seconds</strong> each. Faster correct answers score more.</p>
+            <fieldset class="area-picker">
+              <legend>Pick your anatomy areas</legend>
+              <div class="filter-tools" id="dailyFilters"></div>
+            </fieldset>
+            <p class="pool-note" id="dailyPoolNote" aria-live="polite"></p>
             <div class="play-actions">
-              <button type="button" class="button button-primary" id="dailyButton">PLAY TODAY'S SIX <span aria-hidden="true">↗</span></button>
-              <button type="button" class="button button-secondary" id="demoButton">TRY DEMO MODE <span aria-hidden="true">↻</span></button>
+              <button type="button" class="button button-primary" id="dailyButton" aria-describedby="dailyPoolNote">PLAY TODAY’S SIX <span aria-hidden="true">↗</span></button>
+              <button type="button" class="button utility-button" id="selectAllButton">Select all</button>
             </div>
-            <div class="timer-setting"><label for="demoSeconds">DEMO TIMER</label><select id="demoSeconds" aria-label="Seconds per question in demo mode"><option value="20">20 seconds</option><option value="25" selected>25 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option></select></div>
-            <p class="saved-note" id="savedNote">No account. No downloads. Just a little anatomical heroism.</p>
+            <p class="saved-note" id="savedNote">One completed score per date and selection in this browser.</p>
           </div>
-          <div class="hero-illustration" aria-hidden="true">
-            <span class="hero-doodle hero-doodle-one">OH NO!</span>
-            <span class="hero-doodle hero-doodle-two">100%<br>NERD</span>
-            <div class="hero-mascot-frame" id="heroMascotFrame">
-              <!-- Original ANAT-OOPS! mascot from the original project -->
-              <svg class="mascot-svg" viewBox="0 0 440 440" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <ellipse cx="218" cy="391" rx="150" ry="18" fill="#27244c" opacity=".12"/>
-                <path d="M86 194 C66 115 137 61 237 66 C332 69 380 140 357 243 C341 319 276 356 199 340 C116 337 80 279 86 194 Z" fill="#bda0ff" stroke="#262144" stroke-width="10"/>
-                <path d="M115 140 C147 87 228 81 288 106" fill="none" stroke="#e8dcff" stroke-width="15" stroke-linecap="round" opacity=".7"/>
-                <ellipse cx="167" cy="206" rx="15" ry="21" fill="#262144"/><ellipse cx="271" cy="206" rx="15" ry="21" fill="#262144"/>
-                <circle cx="173" cy="197" r="5" fill="white"/><circle cx="277" cy="197" r="5" fill="white"/>
-                <ellipse cx="128" cy="243" rx="22" ry="13" fill="#ef7aa3" opacity=".7"/><ellipse cx="309" cy="243" rx="22" ry="13" fill="#ef7aa3" opacity=".7"/>
-                <path d="M195 255 Q219 281 247 253" fill="none" stroke="#262144" stroke-width="8" stroke-linecap="round"/>
-                <path d="M104 259 Q50 230 55 185" fill="none" stroke="#262144" stroke-width="13" stroke-linecap="round"/>
-                <circle cx="50" cy="173" r="18" fill="#c0a5ff" stroke="#262144" stroke-width="8"/>
-                <path d="M341 268 Q398 239 392 198" fill="none" stroke="#262144" stroke-width="13" stroke-linecap="round"/>
-                <circle cx="392" cy="190" r="17" fill="#c0a5ff" stroke="#262144" stroke-width="8"/>
-                <path d="M171 331 L153 369 M260 330 L285 369" stroke="#262144" stroke-width="14" stroke-linecap="round"/>
-                <path d="M139 372 L174 372 M270 373 L300 373" stroke="#262144" stroke-width="15" stroke-linecap="round"/>
-                <g class="mascot-bone" transform="rotate(-25 332 106)"><path d="M285 77 C264 57 254 88 267 97 L314 144 C322 157 347 141 337 126 C352 111 335 94 320 101 L292 74 C282 65 268 74 285 77 Z" fill="#fff" stroke="#262144" stroke-width="7" stroke-linejoin="round"/></g>
-                <path d="M65 87 L77 65 L88 87 L111 99 L88 110 L77 134 L65 110 L43 99Z" fill="#ffda62" stroke="#262144" stroke-width="5"/>
-                <path d="M366 316 L377 294 L388 316 L412 328 L388 340 L377 363 L366 340 L343 328Z" fill="#ff967a" stroke="#262144" stroke-width="5"/>
+          <div class="hero-illustration zine-plate" aria-hidden="true">
+            <span class="screen-index">ANAT-OOPS! FIELD NOTES</span>
+            <div class="hero-mascot-frame">
+              <!-- Original cover art, separate from the game’s animated characters. -->
+              <svg class="mascot-svg zine-mascot" viewBox="0 0 500 458" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <pattern id="bonesInkDots" width="8" height="8" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1.4" fill="#21172d" opacity=".42"/>
+                  </pattern>
+                  <path id="bonesInkPlate" d="M65 122 345 36 443 91 415 358 160 425 55 352Z"/>
+                  <g id="bonesFrontRibs">
+                    <path d="M274 187Q300 183 314 191Q322 201 304 211Q275 229 231 215"/>
+                    <path d="M279 202Q310 197 322 209Q331 221 311 233Q279 251 229 235"/>
+                    <path d="M282 218Q313 214 324 228Q330 240 311 253Q276 271 229 254"/>
+                    <path d="M280 236Q310 232 320 247Q322 259 307 270Q274 289 232 273"/>
+                    <path d="M275 254Q300 253 312 264Q316 277 294 288Q265 302 237 289"/>
+                    <path d="M268 273Q289 272 299 281Q300 293 279 301Q263 310 244 304"/>
+                  </g>
+                  <g id="bonesFarRibs">
+                    <path d="M226 189Q197 175 176 190Q170 198 187 207Q207 220 233 215"/>
+                    <path d="M222 207Q191 191 173 208Q167 217 187 226Q206 239 229 235"/>
+                    <path d="M221 225Q190 212 173 225Q167 236 187 245Q207 258 229 254"/>
+                    <path d="M221 245Q193 232 177 245Q174 257 193 266Q211 276 232 273"/>
+                    <path d="M225 265Q199 254 185 265Q185 276 205 284Q221 292 237 289"/>
+                    <path d="M230 283Q209 274 198 283Q197 295 220 302L244 304"/>
+                  </g>
+                </defs>
+              
+                <!-- One lime spot colour, off-register inks and a diagonal arcade cover panel. -->
+                <use href="#bonesInkPlate" transform="translate(8 9)" fill="#21172d" stroke="#21172d" stroke-width="12" stroke-linejoin="round"/>
+                <use href="#bonesInkPlate" fill="#dcfa70" stroke="#21172d" stroke-width="5" stroke-linejoin="round"/>
+                <path d="m66 122 279-86 33 17-285 109-28 151-10 39zm377-31-28 267-254 66 147-84 40-101z" fill="url(#bonesInkDots)"/>
+                <path d="m76 275 44-119 49-16-45 33zm335-125 16 9-25 144-38 19 22-32z" fill="#21172d" opacity=".64"/>
+                <path d="M98 139 158 121m-64 26 44-13m246 200 21-12m-66 35 38-12M372 77l34 18m-20-4 27 14" fill="none" stroke="#21172d" stroke-width="2.7" stroke-linecap="round" opacity=".8"/>
+                <path d="m57 93 74-24-20 15-55 17zm337 292 55-15-18 12-40 10z" fill="#dcfa70"/>
+                <path d="m134 427 104-14 80-20 56 12-31 20-123 18-82-5z" fill="#21172d" opacity=".87"/>
+              
+                <g stroke="#21172d" stroke-width="5.7" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- A slight weight shift through the hips, with both feet grounded. -->
+                  <path d="M212 310Q223 297 239 308Q247 316 243 334L229 363Q224 371 214 368Q204 366 205 354L209 329Q205 320 212 310Z" fill="#d9c8b0"/>
+                  <path d="M213 355Q221 353 226 363L221 385 217 406 201 413 195 405Q199 389 200 370Q202 358 213 355Z" fill="#eee1c8"/>
+                  <path d="M195 400Q202 396 216 400L217 411Q228 416 222 423Q214 430 177 427Q165 425 168 418Q174 412 187 409Z" fill="#fff2d7"/>
+                  <path d="M278 305Q296 298 304 316Q310 330 303 346L302 362Q297 372 284 369Q273 366 274 354L270 326Q266 312 278 305Z" fill="#fff2d7"/>
+                  <path d="M286 354Q298 350 304 360L305 378 311 408Q305 419 292 415L284 396 278 375Q273 362 286 354Z" fill="#fff2d7"/>
+                  <path d="M289 403Q298 395 310 401L316 410Q332 414 340 423Q343 430 328 432L301 432Q287 431 283 420Q279 413 289 403Z" fill="#fff2d7"/>
+                  <path d="m207 371-6 25 11 2 8-25zm85-46 6 11-2 20-11 3 1-17-8-22zm-3 39 9-2 5 37-9 3-9-25zm3 53 12 4 27 2 5 5-33 3-11-3z" fill="#ae9a9f" stroke="none"/>
+                  <path d="M189 419l13-5m116 7 8 4" fill="none" stroke-width="2.6"/>
+              
+                  <!-- Far arm and open hand, resting beside the hip. -->
+                  <path d="M164 164Q176 162 181 175Q185 186 174 197L155 237Q155 249 143 249Q131 249 130 238Q128 229 137 218L147 180Q151 167 164 164Z" fill="#e0d1b9"/>
+                  <path d="M139 233Q151 231 158 243Q160 255 152 265L151 294Q145 305 132 301L125 293 132 258Q126 248 131 240Z" fill="#fff2d7"/>
+                  <path d="M129 285Q139 281 148 290L157 303Q159 310 153 313Q149 314 145 307L145 318Q147 328 140 333Q133 337 128 330Q121 332 118 324L118 308Q116 296 129 285Z" fill="#fff2d7"/>
+                  <path d="m137 246-3 44 8 4 11-37 1-12-8-7zm-10 58-4 20 6 5 3-18z" fill="#ae9a9f" stroke="none"/>
+                  <path d="m130 315-1 12m8-12-1 15" fill="none" stroke-width="2.7"/>
+              
+                  <!-- Neck, asymmetrical rib cage, and squared-off pelvis. -->
+                  <path d="M241 145Q253 139 262 149L271 172 284 196Q290 231 281 257L266 292 265 322 244 326 236 300 245 261 251 224 247 194 234 168Z" fill="#bdaba5"/>
+                  <path d="m239 162 22 0m-17 12 22-2m-17 13 22-2m-15 13 22-3m-31 88 20 4m-23 10 18 3m-19 10 18 3" fill="none" stroke-width="2.8"/>
+                  <path d="M210 297Q196 294 193 306Q189 321 205 332L220 338 229 352Q247 363 266 348L278 344Q297 339 308 323Q314 309 304 301Q298 296 284 300L268 308 249 308 228 309Z" fill="#fff2d7"/>
+                  <path d="m203 306 12 12 21 3 9 13 15-5 8-13 29-12q8 1 7 10l-12 14-17 14-12 4-15 8-15-4-12-14-18-8-7-11z" fill="#ae9a9f" stroke="none"/>
+                  <path d="M204 310q10-5 22 10-2 11-12 6-8-3-10-16zm62 15q11-14 25-15-1 10-11 17-10 7-14-2z" fill="#21172d" stroke-width="2"/>
+                  <g fill="none" stroke-width="13.5">
+                    <use href="#bonesFarRibs"/>
+                    <use href="#bonesFarRibs" stroke="#d5c1af" stroke-width="6.5"/>
+                    <use href="#bonesFrontRibs"/>
+                    <use href="#bonesFrontRibs" stroke="#fff2d7" stroke-width="7"/>
+                  </g>
+                  <path d="M224 198q11-3 18 7l-4 19 4 29 3 24 4 19q-2 11-10 8l-8-21-5-26-3-29-6-19z" fill="#fff2d7" stroke-width="4.8"/>
+                  <path d="m225 224 10 2m-8 18 9 2m-6 16 8 1m-5 15 8 2" fill="none" stroke-width="2.2"/>
+                  <path d="M224 206Q201 185 163 185Q151 186 147 177Q146 170 158 167Q186 166 207 179L233 196Q240 203 234 209Q230 212 224 206Z" fill="#eadbc2" stroke-width="4.8"/>
+                  <path d="M233 200Q264 175 290 171Q312 168 332 177Q342 183 334 192Q329 196 320 192Q293 182 269 197L244 211Q235 214 231 208Z" fill="#fff2d7"/>
+                  <path d="m240 203 28-17 25-7m15 1 12 3" fill="none" stroke-width="2.8"/>
+              
+                  <!-- Near arm at rest. A broad blade of shadow gives it depth at small sizes. -->
+                  <path d="M322 170Q339 171 348 187L352 210 364 240Q369 256 356 263Q342 266 338 251L326 218Q314 210 312 192Q309 177 322 170Z" fill="#fff2d7"/>
+                  <path d="M348 245Q361 239 369 252Q371 260 369 274L376 304Q375 316 362 318Q350 318 348 305L345 276Q338 265 340 256Z" fill="#fff2d7"/>
+                  <path d="M352 302Q365 297 375 305Q380 310 379 320L386 334Q385 343 378 343Q374 350 367 346Q360 350 354 343Q347 344 343 335L341 322Q340 309 352 302Z" fill="#fff2d7"/>
+                  <path d="m338 189 7 7 5 28 11 22-2 10-9 3-16-37-12-17-5-14 4-8zm15 69 6-6 5 8-1 18 8 25-6 10-11-9-4-25zm19 63 9 15-4 5-8-4-4 7-13-5-5-11 5-8 5 6 2 9 8 1z" fill="#ae9a9f" stroke="none"/>
+                  <path d="M345 319q6-6 10-1l4 10m5-8 6 18m2-18 6 15" fill="none" stroke-width="2.8"/>
+              
+                  <!-- Skull turned towards the page headline. Solid sockets, angular planes and a dry half-smile. -->
+                  <path d="M163 99Q157 73 178 52Q201 28 247 31Q292 31 320 55Q346 75 342 105Q339 130 323 142L304 153Q299 169 278 179Q257 190 222 185Q204 182 194 172L182 157Q167 154 161 146Q153 136 160 126Q151 111 163 99Z" fill="#fff2d7" stroke-width="6.5"/>
+                  <path d="M270 34q28 7 47 24 25 21 22 48-3 22-17 33l-20 12-8 15-15 9-19 6-31 2-16-4-11-6-9-11 23 3 27-2 18-8 7-13 14-6 15-17 7-22-2-20-13-19z" fill="#ae9a9f" stroke="none"/>
+                  <path d="M303 78q18 17 13 40l-10 17-23 12-11 14-18 5 14-13 7-18 13-14 5-19z" fill="#21172d" stroke="none"/>
+                  <path d="M180 67q16-17 39-20l-9 7-20 13-10 13-7 3z" fill="#fff9ea" stroke="none"/>
+                  <path d="M168 100q10-8 26-4l8 8-7 14-12 4-12-5z" fill="#21172d" stroke-width="2.6"/>
+                  <path d="M215 99q19-10 47-5l13 6-9 13-17 9-24-2-9-8z" fill="#21172d" stroke-width="2.8"/>
+                  <path d="M174 106q9 4 19 1m35 0q13 2 26-2" fill="none" stroke="#dccbaa" stroke-width="2.8"/>
+                  <path d="M204 117q-5 4-10 14l4 6 7-2 6 2 5-5-5-4z" fill="#21172d" stroke-width="1.8"/>
+                  <path d="M225 82q23-4 39 2m-91 4q13-5 21-1m70 44 13-8m-53 17 10-9 13-1m37-63 9 5" fill="none" stroke-width="3"/>
+                  <path d="M174 143q8 9 20 9l14 2q22-2 36-12m-2-3 6 2 2 5m-50 7 1 6m11-6 2 6m11-9 2 5" fill="none" stroke-width="3.3"/>
+                  <path d="M201 164q13 10 32 10l15-3-9 6-16 1-14-5z" fill="#21172d" stroke="none"/>
+                </g>
+              
+                <!-- Small registration marks, kept clear of the face and hands. -->
+                <path d="M101 112v17m-9-8h17m290 81v17m-8-8h16" fill="none" stroke="#21172d" stroke-width="2.5"/>
+                <path d="m382 367 17-7-5 7-15 6zM84 309l6-13-1 16-4 6z" fill="#21172d"/>
               </svg>
             </div>
-            <div class="orbit-label">QUICK THINKING<br>SAVES LIVES*</div>
+            <span class="orbit-label">FIG. 01 / BONES</span>
           </div>
         </div>
-        <div class="landing-statline" aria-label="How the game works">
-          <span><strong>01</strong> READ THE DISASTER</span><span class="stat-divider">✳</span>
-          <span><strong>02</strong> TYPE THE ANSWER</span><span class="stat-divider">✳</span>
-          <span><strong>03</strong> SAVE OR LEARN</span><span class="stat-divider">✳</span>
-          <span><strong>04</strong> TRY AGAIN</span>
+        <div class="landing-statline" aria-label="How it works">
+          <span><strong>01</strong> PICK YOUR AREAS</span><span class="stat-divider" aria-hidden="true">✳</span>
+          <span><strong>02</strong> BEAT THE CLOCK</span><span class="stat-divider" aria-hidden="true">✳</span>
+          <span><strong>03</strong> LEARN FROM THE OOPS</span>
         </div>
+      </section>
+
+      <section class="screen training-screen" id="trainingScreen" aria-labelledby="trainingTitle" hidden>
+        <div class="training-banner">
+          <div><div class="training-kicker">02 / TRAINING FIELD GUIDE</div><h1 id="trainingTitle" tabindex="-1">The anatomy trail.</h1><p>Start with one area, earn stars, then visit the examiner.</p></div>
+          <div class="trail-compass" aria-hidden="true"><b>✧</b><span>FIELD GUIDE<br>VOL. 01</span></div>
+        </div>
+        <div class="training-layout">
+          <div class="area-list">
+            <h2>Choose a trail</h2><div id="trainingAreas" class="training-areas" role="group" aria-label="Anatomy trails"></div>
+            <p class="area-legend">A level opens after a 6/6 run on the previous level of the same trail.</p>
+          </div>
+          <div class="map-card" id="mapCard">
+            <div class="map-illustration" aria-hidden="true">
+              <svg viewBox="0 0 800 465" preserveAspectRatio="none">
+                <path fill="#e1ebcf" d="M0 0H800V465H0z"/>
+                <g fill="none" stroke="#abbf99" stroke-width="1.5" opacity=".7">
+                  <path d="M-20 136C52 177 154 139 126 83S218 20 221-15M-25 157C94 206 177 140 148 82S236 41 246-17M-25 181C107 225 198 155 176 86S258 49 271-8M487 480C502 381 663 430 666 365S726 281 819 320M515 480C528 391 693 444 695 368S746 311 824 340M544 480C564 413 712 455 723 376S775 344 829 364"/>
+                  <path d="M790-28C676 7 657 102 725 120s61 52 76 74M771-25C652 13 637 110 714 140s58 66 89 83"/>
+                </g>
+                <path d="M45 313C166 357 216 234 319 269s148 100 239 23S706 239 773 253" fill="none" stroke="#fff8dc" stroke-width="49" opacity=".8"/>
+                <path d="M45 313C166 357 216 234 319 269s148 100 239 23S706 239 773 253" fill="none" stroke="#69866c" stroke-width="3" stroke-dasharray="6 9"/>
+                <g fill="#96ad82" stroke="#43624b" stroke-width="2"><path d="M89 207l-12 23h24zm18 13-10 19h20zm587-64-12 24h24zm-24 11-9 17h18zm-86 211-13 22h26zM416 215l-9 18h18z"/><path d="M42 382l-13 22h26zm26 12-9 18h18z"/></g>
+                <g fill="#738c69"><circle cx="200" cy="383" r="3"/><circle cx="212" cy="391" r="2"/><circle cx="650" cy="215" r="3"/><circle cx="671" cy="213" r="2"/><circle cx="333" cy="395" r="3"/></g>
+              </svg>
+            </div>
+            <div class="map-heading"><div><span class="training-kicker" id="mapIndex"></span><h2 id="mapTitle"></h2></div><div id="mapTotal" class="map-total"></div></div>
+            <div class="map-levels" id="mapLevels"></div>
+            <p class="map-note" id="mapNote"></p>
+          </div>
+        </div>
+        <section class="review-station" aria-labelledby="reviewHeading">
+          <div class="examiner-portrait" id="examinerPortrait" aria-hidden="true"></div>
+          <div class="review-station-copy"><span class="training-kicker">MOCK PRACTICAL / NO STARS</span><h2 id="reviewHeading">Review with Dr Caliper</h2><p id="reviewNote"></p></div>
+          <button class="button button-secondary" id="reviewButton" type="button" aria-describedby="reviewNote">Enter Review ↗</button>
+        </section>
       </section>
 
       <section class="screen game-screen" id="gameScreen" aria-labelledby="questionText" hidden>
         <div class="game-hud">
-          <div class="hud-left"><span class="hud-pill" id="modeLabel">DAILY CHALLENGE</span><strong class="hud-progress">QUESTION <span id="questionNumber">1</span> <span class="muted">/ 6</span></strong></div>
-          <div class="hud-score">TOTAL SCORE <strong id="runningScore">0</strong><span class="muted"> / 6,000</span></div>
+          <div class="hud-left"><span class="hud-pill" id="modeLabel"></span><strong class="hud-progress">STATION <span id="questionNumber">1</span> <span class="muted">/ 6</span></strong></div>
+          <div class="hud-score"><span id="scoreLabel"></span> <strong id="runningScore">0</strong><span class="muted" id="scoreLimit"></span></div>
+          <button type="button" class="leave-button" id="leaveButton">Exit round</button>
         </div>
-        <div class="stage-progress" id="stageProgress" aria-label="Question progress"><span class="stage-dot active"></span><span class="stage-dot"></span><span class="stage-dot"></span><span class="stage-dot"></span><span class="stage-dot"></span><span class="stage-dot"></span></div>
-        <div class="game-card">
-          <div class="scene-column" data-scene="triceps">
-            <div class="scene-header"><span class="scene-label" id="sceneLabel">GARAGE DISASTER</span><span class="scene-number" aria-hidden="true">✦ ✷ ✦</span></div>
-            <div class="scene" id="sceneSurface" role="img" aria-label="Cartoon depicting the anatomy scenario"></div>
-            <p class="scene-footnote" id="sceneFootnote">Someone has made an unfortunate decision.</p>
-            <div class="scene-feedback" id="sceneFeedback" aria-live="polite" aria-atomic="true"></div>
+        <div class="stage-progress" id="stageProgress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <header class="levels-station-banner" id="levelsStationBanner" hidden>
+          <div><p class="levels-station-kicker">CCA PRACTICE STATION</p><p class="levels-station-number" id="levelsStationNumber">Station 01 / 06</p></div>
+          <div class="levels-stars" id="levelsStarTracker" role="img" aria-label="0 of 6 stars earned">
+            <span aria-hidden="true">☆</span><span aria-hidden="true">☆</span><span aria-hidden="true">☆</span>
+            <span aria-hidden="true">☆</span><span aria-hidden="true">☆</span><span aria-hidden="true">☆</span>
+          </div>
+        </header>
+        <div class="daily-command" id="dailyCommand" hidden aria-hidden="true"><span id="dailyCommandText">NAME IT!</span></div>
+        <div class="game-card" id="gameCard">
+          <div class="scene-column" aria-hidden="true">
+            <div class="scene-header"><span class="scene-label" id="sceneLabel"></span><span class="scene-number">✦ ✷ ✦</span></div>
+            <div class="scene" id="sceneSurface"></div>
+            <p class="scene-footnote" id="sceneFootnote"></p>
+            <div class="scene-feedback" id="sceneFeedback"></div>
+            <span class="mood-badge" id="moodBadge"></span>
           </div>
           <div class="question-column">
-            <div class="question-top"><span class="difficulty-pill" id="difficultyLabel">LEVEL 1 · WARM UP</span><div class="timer" id="timerRing" aria-label="Time remaining"><span id="timerValue">25.0</span><small>SEC LEFT</small></div></div>
-            <div class="question-main"><span class="question-eyebrow">✳ THE RESCUE QUESTION</span><h2 id="questionText"></h2><p class="question-helper" id="questionHelper">Know it? Type it. You can try again if you're wrong.</p></div>
+            <div class="question-top"><span class="difficulty-pill" id="difficultyLabel"></span><div class="timer" id="timerRing" role="timer" aria-label="Seconds remaining"><span id="timerValue">25.0</span><small>SEC LEFT</small></div></div>
+            <div class="question-main"><span class="question-eyebrow" id="questionEyebrow"></span><h2 id="questionText" tabindex="-1"></h2><p class="question-helper" id="questionHelper"></p></div>
+            <div id="visualStation" hidden></div>
             <form id="answerForm" class="answer-form" autocomplete="off">
-              <label for="answerInput">YOUR ANSWER</label>
-              <div class="answer-input-row"><input id="answerInput" name="answer" type="text" maxlength="100" placeholder="Anatomical answer…" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="submit-button" id="submitButton" type="submit">GO <span aria-hidden="true">↗</span></button></div>
-              <p class="input-feedback" id="inputFeedback" role="status" aria-live="polite">Press Enter or tap GO to submit.</p>
+              <label for="answerInput" id="answerLabel">YOUR ANSWER</label>
+              <div class="answer-input-row" id="textEntry"><input id="answerInput" name="answer" type="text" maxlength="100" placeholder="Anatomical answer…" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="questionHelper inputFeedback"><button class="submit-button" id="submitButton" type="submit">GO ↗</button></div>
+              <button class="button button-primary visual-submit" id="visualSubmit" type="submit" hidden>Submit ↗</button>
+              <p class="input-feedback" id="inputFeedback" role="status"></p>
             </form>
-            <div class="resolution-panel" id="resolutionPanel" role="status" aria-live="polite" aria-atomic="true" hidden>
-              <span class="resolution-status" id="resolutionStatus"></span>
-              <span class="resolution-label">THE ANSWER IS</span>
-              <strong class="resolution-answer" id="resolutionAnswer"></strong>
-              <span class="resolution-note" id="resolutionNote"></span>
-              <span class="resolution-next">NEXT CHALLENGE IN A MOMENT <span aria-hidden="true">→</span></span>
+            <div class="resolution-panel" id="resolutionPanel" hidden>
+              <div role="status" aria-atomic="true"><span class="resolution-status" id="resolutionStatus"></span><span class="resolution-label">CORRECT ANSWER</span><strong class="resolution-answer" id="resolutionAnswer"></strong><p class="resolution-note" id="resolutionNote"></p></div>
+              <button class="button button-secondary next-button" id="nextButton" type="button">Next station →</button>
+              <span class="resolution-next" id="autoNote"></span>
             </div>
-            <div class="question-bottom"><span>⚡ UP TO 1,000 POINTS PER RESCUE</span><span id="attemptCount">0 WRONG GUESSES</span></div>
           </div>
         </div>
-        <p class="game-disclaimer">Educational prototype. All anatomy questions require independent educator review before formal educational use.</p>
+        <p class="game-disclaimer">Draft teaching material. Practise here, then check the anatomy with your course resources.</p>
       </section>
 
       <section class="screen results-screen" id="resultsScreen" aria-labelledby="resultsTitle" hidden>
-        <div class="results-header"><span class="mini-badge"><span aria-hidden="true">✳</span> THE DISASTERS HAVE CONCLUDED</span><h1 id="resultsTitle">THE VERDICT IS IN.</h1><p id="resultsMessage"></p></div>
+        <div class="results-header"><span class="mini-badge" id="resultsBadge"></span><h1 id="resultsTitle" tabindex="-1">The verdict is in.</h1><p id="resultsMessage"></p></div>
         <div class="results-summary">
-          <div class="summary-tile summary-score"><span>YOUR SCORE</span><strong id="finalScore">0</strong><small>OUT OF 6,000 POINTS</small></div>
-          <div class="summary-tile"><span>CHARACTERS SAVED</span><strong id="correctCount">0 <small>/ 6</small></strong><small>EVERY MISS IS A LESSON</small></div>
-          <div class="summary-tile"><span>PLAYED IN</span><strong class="mode-summary" id="resultsMode">DEMO</strong><small id="resultsDate"></small></div>
+          <div class="summary-tile summary-score"><span id="finalScoreLabel"></span><strong id="finalScore">0</strong><small id="finalScoreDetail"></small></div>
+          <div class="summary-tile"><span>STATIONS CORRECT</span><strong id="correctCount"></strong><small id="resultsProgressNote"></small></div>
+          <div class="summary-tile"><span>PLAYED IN</span><strong class="mode-summary" id="resultsMode"></strong><small id="resultsDate"></small></div>
         </div>
-        <div class="breakdown-heading"><div><span class="section-kicker">THE LEARNING BIT</span><h2>ANATOMY AUTOPSY <span aria-hidden="true">↘</span></h2></div><p>See what you typed, what was correct, and why.</p></div>
+        <div class="breakdown-heading"><div><span class="section-kicker">THE LEARNING BIT</span><h2>Station breakdown <span aria-hidden="true">↘</span></h2></div><p>See what you submitted, the correct answer, and why.</p></div>
         <div class="breakdown-list" id="breakdownList"></div>
-        <div class="results-actions"><button class="button button-primary" type="button" id="replayButton">PLAY ANOTHER ROUND <span aria-hidden="true">↻</span></button><button class="button button-secondary" type="button" id="homeButton">BACK TO START <span aria-hidden="true">↗</span></button></div>
-        <p class="results-footer">This is an educational prototype, not a clinical skills assessment. Questions and accepted answers must be independently reviewed before formal use.</p>
+        <div class="results-actions"><button class="button button-primary" type="button" id="replayButton">Try again ↻</button><button class="button button-secondary" type="button" id="homeButton">Back to start ↗</button></div>
       </section>
     </main>
-    <footer class="site-footer"><span>MADE WITH BRAINS, NOT BUDGETS.</span><span>ANAT-OOPS! <span aria-hidden="true">✳</span> RESCUE ARCADE</span></footer>
+    <footer class="site-footer"><span>ANAT-OOPS! <span aria-hidden="true">✳</span> RESCUE ARCADE</span></footer>
   </div>
-  <noscript><div class="asset-warning">JavaScript is required to play ANAT-OOPS! Please enable JavaScript in your browser.</div></noscript>
 </body>
 </html>
